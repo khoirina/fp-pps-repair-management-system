@@ -1,0 +1,9 @@
+// Task Service: orchestrates entity, microservice and utility service capabilities.
+const users=require('./user.service');const logging=require('./logging.service');const {ensure,AppError}=require('../errors');
+async function checkDependencies(userId,context){users.getUserDetails(userId);try{const res=await fetch(context.verifyBase+'/api/v1/users/'+encodeURIComponent(userId)+'/dependencies',{headers:{'x-internal-token':context.internalToken},signal:AbortSignal.timeout(5000)});const data=await res.json();if(!res.ok)throw new Error(data.message);return data;}catch{throw new AppError(503,'Layanan pemeriksaan keterikatan tidak tersedia');}}
+async function startUserRemoval(userId,context){ensure(typeof userId==='string'&&userId.trim(),400,'userId wajib diisi');users.protect(userId,context.adminId);const deps=await checkDependencies(userId,context);ensure(!deps.hasDependencies,409,'User tidak dapat dihapus karena masih memiliki keterikatan data',{...deps,deactivationRequired:true});
+// Snapshot is retained before DELETE, and audit is committed independently after DELETE succeeds.
+const userDetails=users.getUserDetails(userId);users.deleteUserData(userId,context.adminId);const timestamp=new Date().toISOString();try{logging.recordAuditLog({adminId:context.adminId,targetUserId:userId,userDetails,action:'DELETE_USER',timestamp});}catch(e){try{logging.recordSystemErrorLog({errorCode:'AUDIT_LOG_FAILED',errorMessage:e.message,timestamp});}catch(logError){console.error('Audit/error log failure:',logError.message);}}
+return {statusProses:'success',deleteResult:true,message:'User berhasil dihapus',deactivationRequired:false};}
+function processUserDeactivation(userId,context){users.protect(userId,context.adminId);const result=users.updateUserStatus(userId,'inactive',context.adminId);return {statusProses:'success',...result};}
+module.exports={startUserRemoval,processUserDeactivation,checkDependencies};

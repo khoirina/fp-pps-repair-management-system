@@ -1,0 +1,7 @@
+data/*.sqlite*
+node_modules/
+.env
+
+# Dokumentasi latihan pribadi
+docs/LATIHAN-UAS.md
+docs/api-test-results.txt
