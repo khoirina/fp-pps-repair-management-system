@@ -46,5 +46,5 @@ if((x=match(/^\/api\/v1\/master-data\/([^/]+)$/))&&m==='DELETE'){const id=decode
 throw new AppError(404,'Endpoint tidak ditemukan');
 }catch(e){if(e.status===500||!e.status)console.error(e.message);if(!res.headersSent)json(res,e.status||500,{statusProses:'failed',message:e.status?e.message:'Terjadi gangguan pada sistem. Silakan coba lagi.',...e.extra});else res.end();}});
 const child=fork(path.join(__dirname,'services/verify-user-dependencies.service.js'),[],{env:{...process.env,INTERNAL_TOKEN:internalToken,ENTITY_BASE:'http://127.0.0.1:'+PORT,VERIFY_PORT:String(VERIFY_PORT)},stdio:['inherit','inherit','inherit','ipc']});
-child.once('message',msg=>{if(msg==='ready')server.listen(PORT,'127.0.0.1',()=>console.log(`Repair Management System: http://localhost:${PORT} | Verify microservice: ${VERIFY_PORT}`));});
+child.once('message',msg=>{if(msg==='ready')server.listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log(`Repair Management System: http://localhost:${PORT} | Verify microservice: ${VERIFY_PORT}`));});
 child.on('exit',()=>{console.error('Verify microservice berhenti');server.close();process.exit(1);});function stop(){child.kill();server.close(()=>process.exit(0));}process.on('SIGINT',stop);process.on('SIGTERM',stop);
