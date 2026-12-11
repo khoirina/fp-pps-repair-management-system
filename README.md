@@ -1,4 +1,4 @@
-# myITS Repair Management — v1.1.10-UAS.1
+# FP PPS Repair Management System — v1.1.0
 
 Final Project PPS FR-22.6 Manajemen User (Menghapus User). 
 Frontend React, backend Node.js HTTP native, SQLite dan REST API. 
